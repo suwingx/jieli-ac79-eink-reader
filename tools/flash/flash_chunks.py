@@ -1,17 +1,29 @@
 """Flash the image in 1 MB erase+write chunks. Each run uses a PID-private temp
 directory and creates every chunk file immediately before writing it, so concurrent
-runs (or a stray cleanup of shared w_*.bin) can never pull a file out from under us."""
+runs (or a stray cleanup of shared w_*.bin) can never pull a file out from under us.
+
+Environment:
+    JL_RUN      path to run_jl.py       (default: this directory)
+    JL_DEVICE   device for run_jl.py    (default: jl:WL82, resolved dynamically)
+    AC79_TMP    scratch directory       (default: system temp)
+usage:
+    python flash_chunks.py <image.bin>
+"""
 import os
 import subprocess
 import sys
+import tempfile
 
-ROOT = r'D:\NewProject\jieli-ac79\momo-gomoku-src\momo-gomoku-main'
-RUN = os.path.join(ROOT, 'jlwin', 'run_jl.py')
-IMG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'backup', 'inject_bank1.bin')
-TMP = os.path.join(r'D:\NewProject\jieli-ac79\tmp', 'fl_%d' % os.getpid())
+HERE = os.path.dirname(os.path.abspath(__file__))
+RUN = os.environ.get('JL_RUN') or os.path.join(HERE, 'run_jl.py')
+if len(sys.argv) < 2:
+    raise SystemExit('usage: python flash_chunks.py <image.bin>')
+IMG = sys.argv[1]
+TMP = os.path.join(os.environ.get('AC79_TMP') or tempfile.gettempdir(),
+                   'ac79_fl_%d' % os.getpid())
 os.makedirs(TMP, exist_ok=True)
 CH = 0x100000
-DEV = r'\\.\PhysicalDrive1'
+DEV = os.environ.get('JL_DEVICE', 'jl:WL82')
 
 
 def tool(cmds):

@@ -1,15 +1,27 @@
 """Bring the flash in line with the image: every 256 KB block is read back, and
-only the blocks that differ get erased, rewritten and verified again."""
+only the blocks that differ get erased, rewritten and verified again.
+
+Environment:
+    JL_RUN      path to run_jl.py       (default: this directory)
+    JL_DEVICE   device for run_jl.py    (default: jl:WL82, resolved dynamically)
+    AC79_TMP    scratch directory       (default: system temp)
+usage:
+    python repair_flash.py <image.bin>
+"""
 import os
 import subprocess
 import sys
+import tempfile
 
-ROOT = r'D:\NewProject\jieli-ac79\momo-gomoku-src\momo-gomoku-main'
-RUN = os.path.join(ROOT, 'jlwin', 'run_jl.py')
-IMG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'backup', 'inject_combo.bin')
-TMP = os.path.join(r'D:\NewProject\jieli-ac79\tmp', 'fr_%d' % os.getpid())
+HERE = os.path.dirname(os.path.abspath(__file__))
+RUN = os.environ.get('JL_RUN') or os.path.join(HERE, 'run_jl.py')
+if len(sys.argv) < 2:
+    raise SystemExit('usage: python repair_flash.py <image.bin>')
+IMG = sys.argv[1]
+TMP = os.path.join(os.environ.get('AC79_TMP') or tempfile.gettempdir(),
+                   'ac79_fr_%d' % os.getpid())
 os.makedirs(TMP, exist_ok=True)
-DEV = r'\\.\PhysicalDrive1'
+DEV = os.environ.get('JL_DEVICE', 'jl:WL82')
 BLK = 0x40000
 
 

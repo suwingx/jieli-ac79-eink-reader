@@ -6,13 +6,15 @@ Each glyph is 16 rows of one byte, MSB = leftmost pixel, bit set = ink.
 Optional: --preview out.pbm renders a sample string with the same bitmaps so the
 font can be eyeballed before it goes on the panel.
 """
+import os
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
 CELL_W, CELL_H = 8, 16
 FIRST, LAST = 0x20, 0x7E
-FONT_PATH = r'C:\Windows\Fonts\consola.ttf'
+# 8x16 ASCII font source. Override with AC79_ASCII_TTF.
+FONT_PATH = os.environ.get('AC79_ASCII_TTF') or r'C:\Windows\Fonts\consola.ttf'
 
 
 def build(font_path=FONT_PATH, size=14):
@@ -68,7 +70,7 @@ def preview(glyphs, text, path):
 
 if __name__ == '__main__':
     g = build()
-    out = sys.argv[1] if len(sys.argv) > 1 else r'D:\NewProject\jieli-ac79\fw-AC79_AIoT_SDK\apps\demo\sd_test\font8x16.h'
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.getcwd(), 'font8x16.h')
     emit_header(g, out)
     if '--preview' in sys.argv:
-        preview(g, 'SD0 mount ok 12.3', r'D:\NewProject\jieli-ac79\tmp\font_preview.png')
+        preview(g, 'SD0 mount ok 12.3', os.path.join(os.getcwd(), 'font_preview.png'))

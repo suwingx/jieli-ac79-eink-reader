@@ -34,7 +34,9 @@ TABLE = 0x6020
 DIR_HEAD = 0x6000
 ENTRY = 32
 LZ4_HINT = 0x4000
-STOCK = r'D:\NewProject\jieli-ac79\momo-gomoku-src\momo-gomoku-main\backup\ace1s_spiflash_16M.bin'
+# Base image to patch (a 16 MB full-flash dump of YOUR device). There is no
+# sensible default - pass --base or set AC79_STOCK.
+STOCK = os.environ.get('AC79_STOCK', '')
 
 
 def sfc(data, rel0):
@@ -170,13 +172,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--payload')
     ap.add_argument('--app')
-    ap.add_argument('--base', default=STOCK)
-    ap.add_argument('--out-dir', default=r'D:\NewProject\jieli-ac79\tmp')
+    ap.add_argument('--base', default=None,
+                    help='16 MB base image (or set AC79_STOCK)')
+    ap.add_argument('--out-dir',
+                    default=os.environ.get('AC79_OUT') or os.path.join(os.getcwd(), 'out'))
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--keep-layout', action='store_true')
     a = ap.parse_args()
 
-    stock = open(STOCK, 'rb').read()
+    base_path = a.base or STOCK
+    if not base_path:
+        raise SystemExit('need a base image: pass --base <dump.bin> or set AC79_STOCK')
+    if not os.path.isfile(base_path):
+        raise SystemExit('base image not found: %s' % base_path)
+    a.base = base_path
+
+    stock = open(base_path, 'rb').read()
     if a.selftest:
         lz = desc_entry(stock, 1)
         cf = desc_entry(stock, 2)

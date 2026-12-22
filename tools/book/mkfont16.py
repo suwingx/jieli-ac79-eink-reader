@@ -20,8 +20,10 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
-FONT_PATH = r'C:\Windows\Fonts\simsun.ttc'
-OUT_DIR = r'D:\NewProject\jieli-ac79\tmp\m1'
+# Source TTF/TTC and output directory. Override with AC79_FONT_TTF / AC79_FONT_OUT.
+FONT_PATH = os.environ.get('AC79_FONT_TTF') or r'C:\Windows\Fonts\simsun.ttc'
+OUT_DIR = os.environ.get('AC79_FONT_OUT') or os.path.join(os.getcwd(), 'font_out')
+os.makedirs(OUT_DIR, exist_ok=True)
 CELL = 16
 ROW_BYTES = CELL // 8
 GLYPH_BYTES = ROW_BYTES * CELL

@@ -16,7 +16,23 @@ import runpy
 import sys
 
 here = os.path.dirname(os.path.abspath(__file__))
-tool = os.path.abspath(os.path.join(here, '..', 'third_party', 'jl-uboot-tool'))
+
+# Locate kagaimiq/jl-uboot-tool. Override with JL_UBOOT_TOOL when it lives
+# elsewhere. The defaults cover this repo (tools/flash -> ../../third_party)
+# and the author's original checkout (jlwin -> ../third_party).
+tool = os.environ.get('JL_UBOOT_TOOL')
+if not tool:
+    for cand in (os.path.join(here, '..', 'third_party', 'jl-uboot-tool'),
+                 os.path.join(here, '..', '..', 'third_party', 'jl-uboot-tool'),
+                 os.path.join(here, '..', '..', '..', 'third_party', 'jl-uboot-tool')):
+        if os.path.isdir(cand):
+            tool = os.path.abspath(cand)
+            break
+if not tool or not os.path.isdir(tool):
+    raise SystemExit(
+        'jl-uboot-tool not found.\n'
+        '  git clone https://github.com/kagaimiq/jl-uboot-tool\n'
+        '  set JL_UBOOT_TOOL=<path to that clone>')
 sys.path.insert(0, tool)
 
 import scsiio

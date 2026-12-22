@@ -20,19 +20,41 @@ import crcmod
 crc16 = crcmod.mkCrcFun(0x11021, initCrc=0, rev=False)
 import lz4.block
 
-BK = r'D:\NewProject\jieli-ac79\momo-gomoku-src\momo-gomoku-main\backup'
-TMP = r'D:\NewProject\jieli-ac79\tmp'
-INJ = r'D:\NewProject\jieli-ac79\inject'
-TC = r'D:\NewProject\jieli-ac79\jl-tc\pi32\bin'
+# ---------------------------------------------------------------------------
+# Paths. Every one can be overridden from the environment, so a clone can be
+# built without editing this file. Set AC79_ROOT and the rest derives from it:
+#
+#   AC79_ROOT        working tree root            (default: author's layout)
+#   AC79_BACKUP      backup directory
+#   AC79_TMP_DIR     scratch directory
+#   AC79_INJECT      reader sources (inject/)
+#   AC79_TOOLCHAIN   dir holding clang.exe / pi32v2-ld.exe
+#   AC79_M2/M3/M4    reader source stages
+#   AC79_FRAMES      pre-rendered frame file (legacy frame reader only)
+#   AC79_SRC_IMAGE   full flash dump to patch    (default: $TMP/dump_after_update.bin)
+#   AC79_SRC_APP     bank1 app image to patch    (default: $TMP/bank1_new_app.bin)
+#   AC79_TEST_FONT   font16.bin
+#   AC79_TEST_TEXT   sample novel text
+# ---------------------------------------------------------------------------
+def _p(env, default):
+    v = os.environ.get(env)
+    return v if v else default
 
-SRC_IMAGE = os.path.join(TMP, 'dump_after_update.bin')
-SRC_APP = os.path.join(TMP, 'bank1_new_app.bin')
-FRAMES = r'D:\NewProject\comic-test\out_yishou_full\frames.bin'
-M2 = r'D:\NewProject\jieli-ac79\m2'
-M3 = r'D:\NewProject\jieli-ac79\m3'
-M4 = r'D:\NewProject\jieli-ac79\m4'
-TEST_FONT = r'D:\NewProject\jieli-ac79\tmp\m1\font16.bin'
-TEST_TEXT = r'D:\NewProject\jieli-ac79\m2\novel.txt'
+
+ROOT = _p('AC79_ROOT', r'D:\NewProject\jieli-ac79')
+BK = _p('AC79_BACKUP', os.path.join(ROOT, 'backup'))
+TMP = _p('AC79_TMP_DIR', os.path.join(ROOT, 'tmp'))
+INJ = _p('AC79_INJECT', os.path.join(ROOT, 'inject'))
+TC = _p('AC79_TOOLCHAIN', os.path.join(ROOT, 'jl-tc', 'pi32', 'bin'))
+M2 = _p('AC79_M2', os.path.join(ROOT, 'm2'))
+M3 = _p('AC79_M3', os.path.join(ROOT, 'm3'))
+M4 = _p('AC79_M4', os.path.join(ROOT, 'm4'))
+
+SRC_IMAGE = _p('AC79_SRC_IMAGE', os.path.join(TMP, 'dump_after_update.bin'))
+SRC_APP = _p('AC79_SRC_APP', os.path.join(TMP, 'bank1_new_app.bin'))
+FRAMES = _p('AC79_FRAMES', os.path.join(ROOT, 'frames.bin'))
+TEST_FONT = _p('AC79_TEST_FONT', os.path.join(TMP, 'm1', 'font16.bin'))
+TEST_TEXT = _p('AC79_TEST_TEXT', os.path.join(M2, 'novel.txt'))
 FONT_FLASH = 0x006F8000
 TEXT_FLASH = 0x00740000
 

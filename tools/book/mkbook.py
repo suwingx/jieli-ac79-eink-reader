@@ -13,7 +13,9 @@ import sys
 
 import lz4.block
 
-OUT = r'D:\NewProject\jieli-ac79\m4\book'
+# Where vol*.lz4 and vols.h are written. Override with AC79_BOOK_DIR.
+OUT = os.environ.get('AC79_BOOK_DIR') or os.path.join(os.getcwd(), 'book')
+os.makedirs(OUT, exist_ok=True)
 
 # flash slots that do not overlap anything the firmware needs
 SLOTS = [
@@ -25,6 +27,10 @@ SDRAM_RAW_MAX = 3_600_000        # text window 0x4450000 .. 0x4800000
 
 
 def main(argv):
+    if len(argv) < 2:
+        print('usage: python mkbook.py <source.txt> [--fraction 0.5] [--max-raw N]')
+        print('  output goes to %s (override with AC79_BOOK_DIR)' % OUT)
+        return 2
     src = argv[1]
     fraction = 1.0
     max_raw = SDRAM_RAW_MAX
