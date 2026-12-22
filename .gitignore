@@ -1,0 +1,41 @@
+# 固件与二进制产物：绝不入库
+# （原厂固件含芯片密钥与设备身份，且不属于本项目）
+*.bin
+*.fw
+*.ufw
+*.img
+*.elf
+*.o
+*.a
+
+# 备份目录
+backup/
+dist/
+build/
+tmp/
+
+# 书籍正文与字库：版权/体积原因不入库，由 tools/book 在本机生成
+*.epub
+*.txt
+!docs/**/*.txt
+!requirements.txt
+font16.bin
+vol*.h
+pages.h
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 工具链与 SDK（体积巨大，自行下载）
+fw-AC79_AIoT_SDK/
+jl-tc/
+JL/
+third_party/
+
+# IDE / 系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
